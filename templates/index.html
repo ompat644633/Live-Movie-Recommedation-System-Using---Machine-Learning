@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% from '_movie_card.html' import movie_card %}
+
+{% block title %}Live Movie Recommendations & Box Office Analytics{% endblock %}
+
+{% block content %}
+
+<!-- Hero Showcase Carousel -->
+{% if hero_movies %}
+<section class="hero-carousel" id="heroCarousel">
+    {% for movie in hero_movies %}
+    <div class="hero-slide{% if loop.first %} active{% endif %}" data-index="{{ loop.index0 }}">
+        <div class="hero-banner">
+            <div class="hero-content">
+                <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> Featured Live Recommendation</div>
+                <h1 class="hero-title">{{ movie.title }}</h1>
+                <div class="hero-meta">
+                    <span class="badge-imdb">IMDb {{ movie.imdb_rating }}</span>
+                    <span class="badge-rt">🍅 {{ movie.rt_tomatometer }}%</span>
+                    <span><i class="fa-regular fa-calendar"></i> {{ movie.release_year }}</span>
+                    <span><i class="fa-solid fa-film"></i> {{ movie.genres }}</span>
+                </div>
+                <p class="hero-description">{{ movie.plot_summary }}</p>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="/movie/{{ movie.id }}" class="btn btn-primary"><i class="fa-solid fa-play"></i> View Ratings & Details</a>
+                    <a href="/movie/{{ movie.id }}" class="btn btn-outline"><i class="fa-solid fa-chart-line"></i> Box Office Analytics</a>
+                </div>
+            </div>
+            <div class="hero-poster-wrap">
+                <img class="hero-poster" src="{{ movie.poster_url }}" alt="{{ movie.title }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    <button class="hero-arrow hero-arrow-prev" aria-label="Previous movie"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="hero-arrow hero-arrow-next" aria-label="Next movie"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="hero-dots">
+        {% for movie in hero_movies %}
+        <span class="hero-dot{% if loop.first %} active{% endif %}" data-dot="{{ loop.index0 }}"></span>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div class="container">
+
+    <!-- Recently Viewed (from server for logged-in users, from localStorage otherwise) -->
+    <div class="section-row" id="recentlyViewedSection"{% if not recently_viewed %} style="display: none;"{% endif %}>
+        <div class="section-header">
+            <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-teal);"></i> Recently Viewed</h2>
+        </div>
+        <div class="scroll-nav">
+            <button class="scroll-btn scroll-btn-prev" type="button" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="scroll-btn scroll-btn-next" type="button" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="movie-scroll" data-scroll data-recent-scroll>
+            {% for movie in recently_viewed %}
+            {{ movie_card(movie) }}
+            {% endfor %}
+            <div class="scroll-fade scroll-fade-left"></div>
+            <div class="scroll-fade scroll-fade-right"></div>
+        </div>
+    </div>
+
+    <!-- Top Rated -->
+    {% if top_rated %}
+    <div class="section-row">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fa-solid fa-star" style="color: var(--imdb-gold);"></i> Top Rated</h2>
+        </div>
+        <div class="scroll-nav">
+            <button class="scroll-btn scroll-btn-prev" type="button" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="scroll-btn scroll-btn-next" type="button" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="movie-scroll" data-scroll>
+            {% for movie in top_rated %}
+            {{ movie_card(movie) }}
+            {% endfor %}
+            <div class="scroll-fade scroll-fade-left"></div>
+            <div class="scroll-fade scroll-fade-right"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recently Released -->
+    {% if recent_movies %}
+    <div class="section-row">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fa-solid fa-fire" style="color: #ff6b35;"></i> Recently Released</h2>
+        </div>
+        <div class="scroll-nav">
+            <button class="scroll-btn scroll-btn-prev" type="button" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="scroll-btn scroll-btn-next" type="button" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="movie-scroll" data-scroll>
+            {% for movie in recent_movies %}
+            {{ movie_card(movie) }}
+            {% endfor %}
+            <div class="scroll-fade scroll-fade-left"></div>
+            <div class="scroll-fade scroll-fade-right"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Most Watched -->
+    {% if most_watched %}
+    <div class="section-row">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fa-solid fa-eye" style="color: var(--accent-cyan);"></i> Most Watched</h2>
+        </div>
+        <div class="scroll-nav">
+            <button class="scroll-btn scroll-btn-prev" type="button" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="scroll-btn scroll-btn-next" type="button" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="movie-scroll" data-scroll>
+            {% for movie in most_watched %}
+            {{ movie_card(movie) }}
+            {% endfor %}
+            <div class="scroll-fade scroll-fade-left"></div>
+            <div class="scroll-fade scroll-fade-right"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Most Added to Watchlist -->
+    {% if watchlist_popular %}
+    <div class="section-row">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fa-solid fa-bookmark" style="color: #ff5c8a;"></i> Most Added to Watchlist</h2>
+        </div>
+        <div class="scroll-nav">
+            <button class="scroll-btn scroll-btn-prev" type="button" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="scroll-btn scroll-btn-next" type="button" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="movie-scroll" data-scroll>
+            {% for movie in watchlist_popular %}
+            {{ movie_card(movie) }}
+            {% endfor %}
+            <div class="scroll-fade scroll-fade-left"></div>
+            <div class="scroll-fade scroll-fade-right"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Category / Genre Filter Bar -->
+    <div class="section-header">
+        <h2 class="section-title">Explore Catalog</h2>
+        <div class="filter-summary" id="filterSummary">Showing all {{ movies|length }} movies</div>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-tags"></i> Genre</span>
+            <div class="filter-pills" data-filter-group="genre">
+                <span class="pill active" data-value="all">All</span>
+                <span class="pill" data-value="Action">Action</span>
+                <span class="pill" data-value="Adventure">Adventure</span>
+                <span class="pill" data-value="Animation">Animation</span>
+                <span class="pill" data-value="Biography">Biography</span>
+                <span class="pill" data-value="Comedy">Comedy</span>
+                <span class="pill" data-value="Documentary">Documentary</span>
+                <span class="pill" data-value="Drama">Drama</span>
+                <span class="pill" data-value="Fantasy">Fantasy</span>
+                <span class="pill" data-value="Horror">Horror</span>
+                <span class="pill" data-value="Mystery">Mystery</span>
+                <span class="pill" data-value="Musical">Musical</span>
+                <span class="pill" data-value="Romance">Romance</span>
+                <span class="pill" data-value="Sci-Fi">Sci-Fi</span>
+                <span class="pill" data-value="Sports">Sports</span>
+                <span class="pill" data-value="Thriller">Thriller</span>
+                <span class="pill" data-value="War">War</span>
+                <span class="pill" data-value="Western">Western</span>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-star"></i> IMDb Rating</span>
+            <div class="filter-pills" data-filter-group="rating">
+                <span class="pill active" data-value="all">Any</span>
+                <span class="pill" data-value="7">7+</span>
+                <span class="pill" data-value="8">8+</span>
+                <span class="pill" data-value="8.5">8.5+</span>
+                <span class="pill" data-value="9">9+</span>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-trophy"></i> Awards</span>
+            <div class="filter-pills" data-filter-group="awards">
+                <span class="pill active" data-value="all">Any</span>
+                <span class="pill" data-value="oscar">Oscar Winners</span>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-calendar"></i> Release Year</span>
+            <div class="filter-pills" data-filter-group="year">
+                <span class="pill active" data-value="all">Any</span>
+                <span class="pill" data-value="2020">After 2020</span>
+                <span class="pill" data-value="2010s">2010–2019</span>
+                <span class="pill" data-value="2000s">2000–2009</span>
+                <span class="pill" data-value="1990s">1990s</span>
+                <span class="pill" data-value="older">Before 1990</span>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-language"></i> Language</span>
+            <div class="filter-pills" data-filter-group="language">
+                <span class="pill active" data-value="all">Any</span>
+                <span class="pill" data-value="English">English</span>
+                <span class="pill" data-value="Hindi">Hindi</span>
+                <span class="pill" data-value="Spanish">Spanish</span>
+                <span class="pill" data-value="French">French</span>
+                <span class="pill" data-value="Japanese">Japanese</span>
+                <span class="pill" data-value="Korean">Korean</span>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-tv"></i> Style</span>
+            <div class="filter-pills" data-filter-group="style">
+                <span class="pill active" data-value="all">Any</span>
+                <span class="pill" data-value="anime">Anime</span>
+            </div>
+        </div>
+
+        <div class="filter-actions">
+            <button type="button" class="btn btn-outline" id="clearFilters"><i class="fa-solid fa-broom"></i> Clear All Filters</button>
+        </div>
+    </div>
+
+    <!-- Main Movies Poster Grid -->
+    <div class="movie-grid" id="movieGrid">
+        {% for movie in movies %}
+        {{ movie_card(movie) }}
+        {% endfor %}
+    </div>
+    <div class="filter-empty" id="filterEmpty" style="display: none;">
+        <i class="fa-solid fa-filter-circle-xmark"></i>
+        <p>No movies match these filters. Try relaxing a filter.</p>
+    </div>
+
+</div>
+
+{% endblock %}

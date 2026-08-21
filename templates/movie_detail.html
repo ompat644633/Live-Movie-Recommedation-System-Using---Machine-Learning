@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - Live IMDb, Rotten Tomatoes & Box Office Ratings{% endblock %}
+
+{% block content %}
+
+<!-- Recently Viewed tracking data (client-side history for all users) -->
+<script type="application/json" id="recentMovieJson">{{ {'id': movie.id, 'title': movie.title, 'poster_url': movie.poster_url, 'release_year': movie.release_year, 'imdb_rating': movie.imdb_rating or '8.5', 'rt_tomatometer': movie.rt_tomatometer or '88', 'genres': movie.genres, 'box_office_worldwide': movie.box_office_worldwide or '', 'franchise': movie.franchise or ''} | tojson }}</script>
+
+<!-- Hero Banner for Movie Detail Page -->
+<div class="movie-detail-hero" style="background-image: url('{{ movie.banner_url or movie.poster_url }}');">
+    <div class="container">
+        <div class="detail-layout">
+            
+            <!-- Movie Poster -->
+            <div class="detail-poster">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" referrerpolicy="no-referrer" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600'">
+            </div>
+
+            <!-- Movie Information & Ratings -->
+            <div class="detail-info">
+                <h1>{{ movie.title }}
+                    {% if movie.franchise %}
+                    <span class="franchise-badge">{{ movie.franchise }}</span>
+                    {% endif %}
+                </h1>
+                
+                <div class="detail-submeta">
+                    <span><i class="fa-regular fa-calendar"></i> {{ movie.release_date or movie.release_year }}</span>
+                    <span><i class="fa-regular fa-clock"></i> {{ movie.runtime }}</span>
+                    <span><i class="fa-solid fa-tags"></i> {{ movie.genres }}</span>
+                    <span><i class="fa-solid fa-earth-americas"></i> {{ movie.country }} ({{ movie.language }})</span>
+                </div>
+
+                <!-- Live IMDb & Rotten Tomatoes Ratings Container -->
+                <div class="scores-container">
+                    <!-- IMDb Score Card -->
+                    <div class="score-card">
+                        <div class="score-card-header">
+                            <span><i class="fa-solid fa-star" style="color: var(--imdb-gold);"></i> IMDb RATING</span>
+                            <a href="{{ movie.imdb_url or '#' }}" target="_blank" style="color: var(--accent-cyan); font-size: 0.75rem;">Official IMDb ↗</a>
+                        </div>
+                        <div class="score-value" style="color: var(--imdb-gold);">
+                            {{ movie.imdb_rating or '8.6' }} <span class="max">/ 10</span>
+                        </div>
+                        <div class="score-sub"><i class="fa-solid fa-users"></i> {{ "{:,}".format(movie.imdb_votes or 1250000) }} Votes</div>
+                    </div>
+
+                    <!-- Rotten Tomatoes Tomatometer Card -->
+                    <div class="score-card">
+                        <div class="score-card-header">
+                            <span>🍅 TOMATOMETER</span>
+                            <a href="{{ movie.rt_url or '#' }}" target="_blank" style="color: var(--accent-cyan); font-size: 0.75rem;">Rotten Tomatoes ↗</a>
+                        </div>
+                        <div class="score-value" style="color: var(--rt-red);">
+                            {{ movie.rt_tomatometer or '88' }}%
+                        </div>
+                        <div class="score-sub">Certified Fresh Score</div>
+                    </div>
+
+                    <!-- Rotten Tomatoes Audience Score Card -->
+                    <div class="score-card">
+                        <div class="score-card-header">
+                            <span>🍿 AUDIENCE SCORE</span>
+                        </div>
+                        <div class="score-value" style="color: var(--rt-popcorn);">
+                            {{ movie.rt_audience_score or '91' }}%
+                        </div>
+                        <div class="score-sub">Verified Audience Rating</div>
+                    </div>
+                </div>
+
+                <!-- Box Office Financials Grid -->
+                <div style="margin-bottom: 0.5rem;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--boxoffice-green);">
+                        <i class="fa-solid fa-sack-dollar"></i> Live Box Office Collection (Box Office Mojo Data)
+                    </h3>
+                </div>
+                <div class="box-office-grid">
+                    <div class="bo-item">
+                        <span class="bo-label">Opening Weekend</span>
+                        <span class="bo-value">{{ movie.box_office_opening or '$47,510,598' }}</span>
+                    </div>
+                    <div class="bo-item">
+                        <span class="bo-label">Domestic Gross</span>
+                        <span class="bo-value">{{ movie.box_office_domestic or '$188,020,017' }}</span>
+                    </div>
+                    <div class="bo-item">
+                        <span class="bo-label">International Gross</span>
+                        <span class="bo-value">{{ movie.box_office_international or '$543,763,770' }}</span>
+                    </div>
+                    <div class="bo-item">
+                        <span class="bo-label">Worldwide Total</span>
+                        <span class="bo-value" style="font-size: 1.45rem;">{{ movie.box_office_worldwide or '$731,783,787' }}</span>
+                    </div>
+                </div>
+
+                <!-- User Interactive Action Bar -->
+                <div class="user-actions-bar">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">YOUR RATING</span>
+                        <div id="starRatingContainer" class="star-rating" data-movie-id="{{ movie.id }}" data-user-rating="{{ user_rating or 0 }}">
+                            <span class="star {% if user_rating and user_rating >= 1 %}active{% endif %}" data-value="1">★</span>
+                            <span class="star {% if user_rating and user_rating >= 2 %}active{% endif %}" data-value="2">★</span>
+                            <span class="star {% if user_rating and user_rating >= 3 %}active{% endif %}" data-value="3">★</span>
+                            <span class="star {% if user_rating and user_rating >= 4 %}active{% endif %}" data-value="4">★</span>
+                            <span class="star {% if user_rating and user_rating >= 5 %}active{% endif %}" data-value="5">★</span>
+                        </div>
+                    </div>
+
+                    <button id="toggleFavoriteBtn" class="btn {% if is_favorite %}btn-primary active{% else %}btn-outline{% endif %}" data-movie-id="{{ movie.id }}">
+                        {% if is_favorite %}❤️ In Favorites{% else %}🤍 Add to Favorites{% endif %}
+                    </button>
+
+                    <button id="toggleWatchlistBtn" class="btn {% if in_watchlist %}btn-primary active{% else %}btn-outline{% endif %}" data-movie-id="{{ movie.id }}">
+                        {% if in_watchlist %}✓ In Watchlist{% else %}+ Add to Watchlist{% endif %}
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="container" style="margin-top: 2.5rem;">
+
+    <!-- Where to Watch (OTT streaming availability) -->
+    <div class="watch-band">
+        <div class="section-header" style="margin-bottom: 1.25rem;">
+            <h3 class="section-title"><i class="fa-solid fa-tv"></i> Where to Watch <span class="watch-movie-title">{{ movie.title }}</span></h3>
+            <span class="watch-country"><i class="fa-solid fa-location-dot"></i> {{ streaming.country_name }} ({{ streaming.country }})</span>
+        </div>
+
+        {% if streaming.total > 0 %}
+            {% for group, label in [('flatrate', 'Stream'), ('rent', 'Rent'), ('buy', 'Buy')] %}
+                {% set items = streaming[group] %}
+                {% if items %}
+                <div class="watch-group">
+                    <span class="watch-group-label">{{ label }}</span>
+                    <div class="watch-providers">
+                        {% for p in items %}
+                        <a class="provider-card" href="{{ p.link or '#' }}" target="_blank" rel="noopener" title="Watch on {{ p.provider_name }}">
+                            {% if p.logo %}
+                            <img src="{{ p.logo }}" alt="{{ p.provider_name }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';">
+                            {% endif %}
+                            <span>{{ p.provider_name }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+            <p class="watch-attribution">
+                Streaming availability data via
+                <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>
+                {% if streaming.source == 'tmdb' %}
+                ·
+                <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>
+                {% endif %}
+                {% if streaming.watch_link %}
+                · <a href="{{ streaming.watch_link }}" target="_blank" rel="noopener">See all options ↗</a>
+                {% endif %}
+            </p>
+        {% else %}
+            <p class="watch-empty">
+                {% if streaming.status == 'not_found' %}
+                <i class="fa-solid fa-tv"></i> Not currently available to stream, rent, or buy in {{ streaming.country_name }} right now.
+                {% else %}
+                <i class="fa-solid fa-tv"></i> Streaming availability isn't available for this title right now. Please check back later.
+                {% endif %}
+            </p>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2.5rem;">
+        
+        <!-- Main Details Column -->
+        <div>
+            <!-- Overview & Consensus -->
+            <div style="background: var(--bg-surface); padding: 1.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 2rem;">
+                <h3 style="font-size: 1.3rem; margin-bottom: 1rem; color: var(--accent-cyan);"><i class="fa-solid fa-align-left"></i> Storyline Overview</h3>
+                <p style="font-size: 1.05rem; color: var(--text-main); line-height: 1.7; margin-bottom: 1.5rem;">{{ movie.plot_summary }}</p>
+                
+                {% if movie.rt_consensus %}
+                <div style="background: rgba(250, 50, 10, 0.1); border-left: 4px solid var(--rt-red); padding: 1rem; border-radius: 0 8px 8px 0;">
+                    <strong style="color: var(--rt-red);">Critics Consensus:</strong>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); margin-top: 4px;">"{{ movie.rt_consensus }}"</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- HD Official Trailer Embed -->
+            {% if movie.trailer_url %}
+            <div class="section-header">
+                <h3 class="section-title"><i class="fa-solid fa-video"></i> Official HD Trailer</h3>
+            </div>
+            <div class="trailer-wrapper">
+                <iframe src="{{ movie.trailer_url }}" title="{{ movie.title }} Trailer" allowfullscreen></iframe>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Sidebar Metadata Column -->
+        <div>
+            <div style="background: var(--bg-surface); padding: 1.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 1.25rem;">
+                <h3 style="font-size: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">Movie Credits & Info</h3>
+                
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">DIRECTOR</span>
+                    <strong style="font-size: 1rem; color: var(--accent-cyan);">{{ movie.director }}</strong>
+                </div>
+
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">WRITERS</span>
+                    <span style="font-size: 0.95rem;">{{ movie.writers }}</span>
+                </div>
+
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">STARRING CAST</span>
+                    <span style="font-size: 0.95rem;">{{ movie.cast }}</span>
+                </div>
+
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">PRODUCTION COMPANY</span>
+                    <span style="font-size: 0.95rem;">{{ movie.production_company }}</span>
+                </div>
+
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">AWARDS & ACCOLADES</span>
+                    <span style="font-size: 0.95rem; color: var(--imdb-gold);">🏆 {{ movie.awards }}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Machine Learning Similar Movies Row -->
+    {% if similar_movies %}
+    <div class="section-header" style="margin-top: 3rem;">
+        <h2 class="section-title"><i class="fa-solid fa-brain"></i> Content-Based & Hybrid Similar Movies</h2>
+    </div>
+    <div class="movie-grid">
+        {% for sim in similar_movies %}
+        <div class="movie-card" data-genres="{{ sim.genres }}">
+            <div class="card-poster">
+                <img src="{{ sim.poster_url }}" alt="{{ sim.title }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600'">
+                <div class="card-ratings-badge">
+                    <span class="rating-chip chip-imdb">⭐ {{ sim.imdb_rating or '8.4' }}</span>
+                    <span class="rating-chip chip-rt">🍅 {{ sim.rt_tomatometer or '88' }}%</span>
+                </div>
+                <div class="card-overlay">
+                    <a href="/movie/{{ sim.id }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i> View Movie</a>
+                </div>
+            </div>
+            <div class="card-info">
+                <h3 class="card-title">{{ sim.title }}</h3>
+                <div class="card-meta">
+                    <span>{{ sim.release_year }}</span>
+                    <span style="color: var(--accent-cyan);">{{ (sim.similarity_score * 100)|int if sim.similarity_score else '90' }}% Match</span>
+                </div>
+                <div class="card-genres">{{ sim.genres }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

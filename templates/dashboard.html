@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}My Library - Profile & Dashboard{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 3rem;">
+
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); padding: 2rem; border-radius: var(--radius-lg); margin-bottom: 3rem; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <h1 style="font-size: 2rem; font-weight: 800;"><i class="fa-solid fa-user-gear" style="color: var(--accent-cyan);"></i> Welcome, {{ user.username }}</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Member Email: {{ user.email }} | Account Type: <strong style="color: var(--accent-cyan); text-transform: uppercase;">{{ user.role }}</strong></p>
+        </div>
+        <div>
+            <a href="/" class="btn btn-primary"><i class="fa-solid fa-film"></i> Discover Movies</a>
+        </div>
+    </div>
+
+    <!-- Recently Viewed Movies Section -->
+    <div class="section-header">
+        <h2 class="section-title">🕘 Recently Viewed Movies</h2>
+    </div>
+    {% if recently_viewed %}
+    <div class="movie-scroll" data-scroll style="margin-bottom: 3rem;">
+        {% for movie in recently_viewed %}
+        <div class="movie-card">
+            <div class="card-poster">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" onerror="this.src='https://via.placeholder.com/300x450'">
+                <div class="card-overlay">
+                    <a href="/movie/{{ movie.id }}" class="btn btn-primary">View Again</a>
+                </div>
+            </div>
+            <div class="card-info">
+                <h3 class="card-title">{{ movie.title }}</h3>
+                <div class="card-meta">
+                    <span>⭐ {{ movie.imdb_rating or '8.5' }}</span>
+                    <span>🍅 {{ movie.rt_tomatometer or '88' }}%</span>
+                </div>
+                <div class="card-genres">{{ movie.genres }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-dim); margin-bottom: 3rem;">No movies viewed yet. Start exploring to build your history!</p>
+    {% endif %}
+
+    <!-- Favorite Movies Section -->
+    <div class="section-header">
+        <h2 class="section-title">❤️ My Favorite Movies</h2>
+        <div class="filter-pills">
+            <span class="pill active" data-rt="all">All Favorites</span>
+            <span class="pill" data-rt="0-30">🍅 0-30%</span>
+            <span class="pill" data-rt="31-60">🍅 31-60%</span>
+            <span class="pill" data-rt="61-90">🍅 61-90%</span>
+            <span class="pill" data-rt="91-100">🍅 91-100%</span>
+        </div>
+    </div>
+    {% if favorites %}
+    <div class="movie-grid" id="favoritesGrid">
+        {% for movie in favorites %}
+        <div class="movie-card" data-rt="{{ movie.rt_tomatometer or 0 }}">
+            <div class="card-poster">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" onerror="this.src='https://via.placeholder.com/300x450'">
+                <div class="card-overlay">
+                    <a href="/movie/{{ movie.id }}" class="btn btn-primary">View Movie</a>
+                </div>
+            </div>
+            <div class="card-info">
+                <h3 class="card-title">{{ movie.title }}</h3>
+                <div class="card-meta">
+                    <span>⭐ IMDb {{ movie.imdb_rating }}</span>
+                    <span>🍅 RT {{ movie.rt_tomatometer }}%</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-dim); margin-bottom: 3rem;">No favorite movies added yet. Browse movies to add favorites!</p>
+    {% endif %}
+
+    <!-- Watchlist Section -->
+    <div class="section-header">
+        <h2 class="section-title">📌 Saved Watchlist</h2>
+    </div>
+    {% if watchlist %}
+    <div class="movie-grid">
+        {% for movie in watchlist %}
+        <div class="movie-card">
+            <div class="card-poster">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" onerror="this.src='https://via.placeholder.com/300x450'">
+                <div class="card-overlay">
+                    <a href="/movie/{{ movie.id }}" class="btn btn-primary">View Details</a>
+                </div>
+            </div>
+            <div class="card-info">
+                <h3 class="card-title">{{ movie.title }}</h3>
+                <div class="card-meta">
+                    <span style="color: var(--accent-cyan);">Status: {{ movie.status }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-dim); margin-bottom: 3rem;">Your watchlist is currently empty.</p>
+    {% endif %}
+
+    <!-- Recent Search History Table -->
+    <div class="section-header">
+        <h2 class="section-title">🔍 Recent Search History</h2>
+    </div>
+    {% if search_history %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Search Query</th>
+                <th>Date & Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in search_history %}
+            <tr>
+                <td><strong>{{ item.query }}</strong></td>
+                <td>{{ item.searched_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-dim);">No search history recorded.</p>
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const pills = document.querySelectorAll('.filter-pills .pill[data-rt]');
+    const cards = document.querySelectorAll('#favoritesGrid .movie-card');
+
+    if (!pills.length || !cards.length) return;
+
+    pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            pills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+
+            const range = pill.dataset.rt;
+            cards.forEach(card => {
+                const rt = parseInt(card.dataset.rt) || 0;
+                if (range === 'all') {
+                    card.style.display = 'flex';
+                } else {
+                    const [lo, hi] = range.split('-').map(Number);
+                    card.style.display = (rt >= lo && rt <= hi) ? 'flex' : 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

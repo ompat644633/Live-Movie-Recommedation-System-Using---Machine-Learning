@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Live Movie Recommendation System{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('cineai-theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <!-- Link to Separate External CSS Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <span class="logo-icon"><i class="fa-solid fa-clapperboard"></i></span>
+            <span>Cine<span class="highlight">Rec</span></span>
+        </a>
+
+        <div class="nav-search">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="movieSearchInput" placeholder="Search any movie (e.g., Interstellar, Dune, Avatar)..." autocomplete="off">
+            <div id="searchResultsDropdown" class="search-results-dropdown"></div>
+        </div>
+
+        <div class="nav-links">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / light mode" title="Toggle dark / light mode">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+            <a href="/evaluation" class="nav-link {% if request.path == '/evaluation' %}active{% endif %}">Evaluation</a>
+            {% if session.get('user_id') %}
+                <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">My Library</a>
+                {% if session.get('role') == 'admin' %}
+                    <a href="/admin" class="nav-link {% if request.path == '/admin' %}active{% endif %}">Admin</a>
+                {% endif %}
+                <a href="/logout" class="btn btn-outline">Logout ({{ session.get('username') }})</a>
+            {% else %}
+                <a href="/login" class="nav-link">Sign In</a>
+                <a href="/register" class="btn btn-primary">Get Started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Dynamic Content Block -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 <span>Movie Recommendation System</span> | IMDb, Rotten Tomatoes & Box Office Live Analytics</p>
+    </footer>
+
+    <!-- Link to Separate Client-Side JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

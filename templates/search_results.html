@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}"{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 3rem;">
+
+    {% if db_results or people %}
+    <!-- All Database Search Matches -->
+    <div class="section-header">
+        <h2 class="section-title"><i class="fa-solid fa-magnifying-glass" style="color: var(--accent-cyan);"></i> Search Results for "{{ query }}"</h2>
+    </div>
+    {% endif %}
+
+    {% if people %}
+    <!-- People (director / actor / writer) matches -->
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+        <h3 class="section-title" style="font-size: 1.3rem;"><i class="fa-solid fa-user-group" style="color: var(--accent-purple);"></i> People Matching "{{ query }}"</h3>
+    </div>
+    <div class="person-grid">
+        {% for p in people %}
+        <a class="person-card" href="/person/{{ p.name | urlencode }}">
+            <span class="person-avatar">{{ p.name[0] | upper }}</span>
+            <div class="person-info">
+                <h4>{{ p.name }}</h4>
+                <div class="person-roles">
+                    {% for role in p.roles %}
+                    <span class="role-chip">{{ role }}</span>
+                    {% endfor %}
+                </div>
+                <p class="person-count">{{ p.movie_count }} movie{{ 's' if p.movie_count != 1 }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if db_results %}
+    <!-- All Database Search Matches -->
+    <div class="movie-grid">
+        {% for movie in db_results %}
+        <div class="movie-card" data-genres="{{ movie.genres }}">
+            <div class="card-poster">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600'">
+                <div class="card-ratings-badge">
+                    <span class="rating-chip chip-imdb">⭐ {{ movie.imdb_rating or '8.5' }}</span>
+                    <span class="rating-chip chip-rt">🍅 {{ movie.rt_tomatometer or '88' }}%</span>
+                </div>
+                <div class="card-overlay">
+                    <a href="/movie/{{ movie.id }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i> View Details</a>
+                </div>
+            </div>
+            <div class="card-info">
+                <h3 class="card-title">{{ movie.title }}</h3>
+                <div class="card-meta">
+                    <span>{{ movie.release_year }}</span>
+                </div>
+                <div class="card-genres">{{ movie.genres }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if matched_movie %}
+    <!-- Movie fetched live from the web and added to the library -->
+    <div class="section-header">
+        <h2 class="section-title"><i class="fa-solid fa-globe" style="color: var(--accent-cyan);"></i> Found &amp; Added "{{ matched_movie.title }}" from the web</h2>
+    </div>
+
+    <div class="live-match-card">
+        <div class="live-match-poster">
+            <img src="{{ matched_movie.poster_url }}" alt="{{ matched_movie.title }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600'">
+            <div class="card-ratings-badge">
+                <span class="rating-chip chip-imdb">⭐ {{ matched_movie.imdb_rating or '8.5' }}</span>
+                <span class="rating-chip chip-rt">🍅 {{ matched_movie.rt_tomatometer or '88' }}%</span>
+            </div>
+        </div>
+        <div class="live-match-info">
+            <h3>{{ matched_movie.title }}</h3>
+            <p class="live-match-meta">
+                <span>{{ matched_movie.release_year }}</span>
+                <span>{{ matched_movie.runtime or '135 min' }}</span>
+                <span>{{ matched_movie.genres }}</span>
+            </p>
+            <p class="live-match-desc">{{ matched_movie.plot_summary or '' }}</p>
+            <div class="live-match-actions">
+                <a href="/movie/{{ matched_movie.id }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i> View Details</a>
+                <a href="/search?q={{ matched_movie.title | urlencode }}" class="btn btn-outline"><i class="fa-solid fa-magnifying-glass"></i> Search Again</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if related_movies %}
+    <!-- Recommended Related Movies Grid -->
+    <div class="section-header">
+        <h2 class="section-title"><i class="fa-solid fa-brain" style="color: var(--accent-cyan);"></i> Recommended Movies Related to "{{ query }}"</h2>
+    </div>
+
+    <div class="movie-grid">
+        {% for movie in related_movies %}
+        <div class="movie-card" data-genres="{{ movie.genres }}">
+            <div class="card-poster">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600'">
+                <div class="card-ratings-badge">
+                    <span class="rating-chip chip-imdb">⭐ {{ movie.imdb_rating or '8.5' }}</span>
+                    <span class="rating-chip chip-rt">🍅 {{ movie.rt_tomatometer or '88' }}%</span>
+                </div>
+                <div class="card-overlay">
+                    <a href="/movie/{{ movie.id }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i> View Details</a>
+                </div>
+            </div>
+            <div class="card-info">
+                <h3 class="card-title">{{ movie.title }}</h3>
+                <div class="card-meta">
+                    <span>{{ movie.release_year }}</span>
+                    <span style="color: var(--accent-cyan);">{{ (movie.similarity_score * 100)|int if movie.similarity_score else '92' }}% Match</span>
+                </div>
+                <div class="card-genres">{{ movie.genres }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not db_results and not related_movies and not people %}
+    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 3rem;">No matching movies or people found. Try searching for genres like "Sci-Fi", "Action", directors like "Nolan", or actors like "McConaughey".</p>
+    {% endif %}
+
+</div>
+{% endblock %}

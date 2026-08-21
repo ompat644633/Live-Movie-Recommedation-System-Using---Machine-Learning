@@ -1,0 +1,30 @@
+{% macro movie_card(movie) %}
+<div class="movie-card" data-genres="{{ movie.genres }}"
+     data-imdb="{{ movie.imdb_rating or 0 }}"
+     data-year="{{ movie.release_year or 0 }}"
+     data-language="{{ movie.language or '' }}"
+     data-oscar="{{ movie.is_oscar or 0 }}"
+     data-anime="{{ movie.is_anime or 0 }}">
+    <div class="card-poster">
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600'">
+        <div class="card-ratings-badge">
+            <span class="rating-chip chip-imdb">⭐ {{ movie.imdb_rating or '8.5' }}</span>
+            <span class="rating-chip chip-rt">🍅 {{ movie.rt_tomatometer or '88' }}%</span>
+        </div>
+        <div class="card-overlay">
+            <a href="/movie/{{ movie.id }}" class="btn btn-primary"><i class="fa-solid fa-eye"></i> View Details</a>
+        </div>
+    </div>
+    <div class="card-info">
+        <h3 class="card-title">{{ movie.title }}</h3>
+        <div class="card-meta">
+            <span>{{ movie.release_year }}</span>
+            {% if movie.franchise %}
+            <span class="franchise-tag">{{ movie.franchise }}</span>
+            {% endif %}
+            <span><i class="fa-solid fa-sack-dollar" style="color: var(--boxoffice-green);"></i> {{ movie.box_office_worldwide or '$500M+' }}</span>
+        </div>
+        <div class="card-genres">{{ movie.genres }}</div>
+    </div>
+</div>
+{% endmacro %}

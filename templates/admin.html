@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Analytics Dashboard - System Management{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 3rem;">
+
+    <div class="section-header">
+        <h1 class="section-title"><i class="fa-solid fa-chart-pie" style="color: var(--accent-cyan);"></i> Admin Control & Analytics Dashboard</h1>
+    </div>
+
+    <!-- Analytics Stat Cards -->
+    <div class="stats-overview">
+        <div class="stat-box">
+            <i class="fa-solid fa-users stat-icon"></i>
+            <div>
+                <div class="stat-num">{{ stats.total_users }}</div>
+                <div class="stat-label">Registered Users</div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <i class="fa-solid fa-film stat-icon"></i>
+            <div>
+                <div class="stat-num">{{ stats.total_movies }}</div>
+                <div class="stat-label">Movies in Database</div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <i class="fa-solid fa-star stat-icon"></i>
+            <div>
+                <div class="stat-num">{{ stats.total_ratings }}</div>
+                <div class="stat-label">User Star Ratings</div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <i class="fa-solid fa-magnifying-glass stat-icon"></i>
+            <div>
+                <div class="stat-num">{{ stats.total_searches }}</div>
+                <div class="stat-label">System Search Queries</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Table -->
+    <div class="section-header">
+        <h2 class="section-title">Manage Registered Users</h2>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User ID</th>
+                <th>Username</th>
+                <th>Email Address</th>
+                <th>Role</th>
+                <th>Registered Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>#{{ u.id }}</td>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td><span style="color: var(--accent-cyan); font-weight: 700;">{{ u.role }}</span></td>
+                <td>{{ u.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- System Movies Catalog Table -->
+    <div class="section-header" style="margin-top: 3rem;">
+        <h2 class="section-title">Database Movie Catalog & Ratings Overview</h2>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Poster</th>
+                <th>Title</th>
+                <th>IMDb Rating</th>
+                <th>Rotten Tomatoes</th>
+                <th>Worldwide Box Office</th>
+                <th>Director</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in movies %}
+            <tr>
+                <td><img src="{{ m.poster_url }}" alt="{{ m.title }}" style="width: 40px; height: 55px; object-fit: cover; border-radius: 4px;"></td>
+                <td><a href="/movie/{{ m.id }}" style="color: var(--accent-cyan); font-weight: 600;">{{ m.title }} ({{ m.release_year }})</a></td>
+                <td>⭐ {{ m.imdb_rating }}</td>
+                <td>🍅 {{ m.rt_tomatometer }}%</td>
+                <td><strong style="color: var(--boxoffice-green);">{{ m.box_office_worldwide }}</strong></td>
+                <td>{{ m.director }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}
